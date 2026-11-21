@@ -2,14 +2,8 @@ name: Reusable Slack PR Notifier
 
 on:
   workflow_call:
-    inputs:
-      branch-filter:
-        description: "Branches to trigger on"
-        required: false
-        type: string
-        default: "main"
     secrets:
-      slack-webhook-url:
+      SLACK_WEBHOOK_URL:
         description: "Webhook URL for Slack"
         required: true
 
@@ -142,6 +136,6 @@ jobs:
     - name: Notify slack
       uses: slackapi/slack-github-action@v2.1.1
       with:
-        webhook: ${{ secrets.slack-webhook-url }}
+        webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
         webhook-type: incoming-webhook
         payload: ${{ steps.slack-payload-builder.outputs.payload }}
