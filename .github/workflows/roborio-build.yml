@@ -37,6 +37,7 @@ jobs:
               .split("@")[0];
 
             const branch = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME;
+            const currentRunNumber = Number(process.env.GITHUB_RUN_NUMBER);
 
             console.log("Using workflow file: ", workflowFile);
             console.log("Using branch: ", branch);
@@ -46,14 +47,16 @@ jobs:
               repo: context.repo.repo,
               workflow_id: workflowFile,
               branch,
-              per_page: 5,
+              per_page: 10,
             });
 
             console.log("Workflow runs data fetch result: ", data);
 
-            const previousRuns = data.workflow_runs.filter((run) => {
-              return run.id !== context.runId;
-            });
+            const previousRuns = data.workflow_runs
+              .filter((run) => {
+                return run.run_number < currentRunNumber && run.status === "completed" && run.conclusion;
+              })
+              .sort((a, b) => b.run_number - a.run_number); // descending
 
             console.log("Filtered workflow runs for previous runs: ", previousRuns);
 
