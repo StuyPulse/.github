@@ -77,7 +77,7 @@ jobs:
             const data = unfilteredData.workflow_runs.map((run) => ({
               id: run.id,
               name: run.name,
-              title: run.title,
+              display_title: run.display_title,
               branch: run.head_branch,
               run_number: run.run_number,
               event: run.event,
