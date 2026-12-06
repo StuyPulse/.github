@@ -2,6 +2,12 @@ name: Reusable Slack PR Notifier
 
 on:
   workflow_call:
+    inputs:
+        MAX_COMMITS:
+          description: "Maximum number of commits to display in the Slack message"
+          type: number
+          required: false
+          default: 40
     secrets:
       SLACK_WEBHOOK_URL:
         description: "Webhook URL for Slack"
@@ -15,6 +21,8 @@ jobs:
     - name: Build payload for slack
       id: slack-payload-builder
       uses: actions/github-script@v6
+      env:
+        MAX_COMMITS: ${{ inputs.MAX_COMMITS }}
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         script: |
@@ -30,7 +38,7 @@ jobs:
             );
 
             const fullRepoName = `${context.repo.owner}/${context.repo.repo}`;
-            const MAX_COMMITS = 40;
+            const MAX_COMMITS = Number(process.env.MAX_COMMITS);
 
             const text = (value, style) => ({
                 type: "text",
