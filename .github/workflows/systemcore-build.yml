@@ -68,7 +68,7 @@ jobs:
             console.log("Using workflow file: ", workflowFile);
             console.log("Using branch: ", branch);
 
-            const { unfilteredData } = await github.rest.actions.listWorkflowRuns({
+            const { data: unfilteredData } = await github.rest.actions.listWorkflowRuns({
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: workflowFile,
