@@ -66,7 +66,7 @@ jobs:
             console.log("Using workflow file: ", workflowFile);
             console.log("Using branch: ", branch);
 
-            const { data } = await github.rest.actions.listWorkflowRuns({
+            const { unfilteredData } = await github.rest.actions.listWorkflowRuns({
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: workflowFile,
@@ -74,10 +74,24 @@ jobs:
               per_page: 10,
             });
 
+            const data = unfilteredData.workflow_runs.map((run) => ({
+              id: run.id,
+              name: run.name,
+              title: run.title,
+              branch: run.head_branch,
+              run_number: run.run_number,
+              event: run.event,
+              status: run.status,
+              conclusion: run.conclusion,
+              created_at: run.created_at,
+              started_at: run.run_started_at,
+              updated_at: run.updated_at,
+              url: run.html_url,
+            }));
+
             console.log("Workflow runs data fetch result: ", data);
 
-            const previousRuns = data.workflow_runs
-              .filter((run) => {
+            const previousRuns = data.filter((run) => {
                 return run.run_number < currentRunNumber && run.status === "completed" && run.conclusion;
               })
               .sort((a, b) => b.run_number - a.run_number); // descending
