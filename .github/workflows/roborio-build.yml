@@ -107,6 +107,18 @@ jobs:
             console.log("Last conclusion: ", lastConclusion);
             core.setOutput("last-conclusion", lastConclusion);
 
+      - name: Get ref name
+        uses: actions/github-script@v7
+        id: ref-name
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const refText = pr
+              ? `<${pr.html_url}|#${pr.number}>`
+              : `\`${process.env.GITHUB_REF_NAME}\``;
+            
+            core.setOutput("ref-name", refText);
+
       - name: Notify Slack
         if: failure() || (success() && steps.last-conclusion.outputs.last-conclusion == 'failure')
         uses: slackapi/slack-github-action@v2.1.1
@@ -118,4 +130,4 @@ jobs:
               - type: section
                 text:
                   type: mrkdwn
-                  text: "${{ job.status == 'success' && ':white_check_mark:' || ':x:' }} RoboRIO Build *${{ job.status == 'failure' && 'failed' || 'recovered' }}* for `${{ github.repository }}` on `${{ github.ref_name }}` — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|view run>"
+                  text: "${{ job.status == 'success' && ':white_check_mark:' || ':x:' }} RoboRIO Build *${{ job.status == 'failure' && 'failed' || 'recovered' }}* for `${{ github.repository }}` on ${{ steps.ref-name.outputs.ref-name }} — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|view run>"
