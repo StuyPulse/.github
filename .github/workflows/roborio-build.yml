@@ -52,6 +52,7 @@ jobs:
         run: ./gradlew --init-script "$RUNNER_TEMP/maven-central-mirror.gradle" build
 
       - name: Get last conclusion
+        if: always()
         uses: actions/github-script@v7
         id: last-conclusion
         with:
@@ -108,6 +109,7 @@ jobs:
             core.setOutput("last-conclusion", lastConclusion);
 
       - name: Get ref name
+        if: always()
         uses: actions/github-script@v7
         id: ref-name
         with:
